@@ -1,0 +1,10 @@
+{
+  "manifest_version": 3,
+  "name": "Scam URL Detector",
+  "version": "1.0",
+  "description": "Detect phishing/scam links using AI",
+  "action": {
+    "default_popup": "popup.html"
+  },
+  "permissions": ["activeTab"]
+}
