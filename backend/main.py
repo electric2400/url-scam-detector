@@ -2,29 +2,30 @@ from fastapi import FastAPI
 import joblib
 
 app = FastAPI()
-model = joblib.load("model.pkl")
 
-def extract_features(url):
-    return [[
-        len(url),
-        url.count('.'),
-        int("https" in url),
-        int("login" in url),
-        int("verify" in url),
-        int("secure" in url)
-    ]]
+# Load model + vectorizer
+model = joblib.load("model.pkl")
+vectorizer = joblib.load("vectorizer.pkl")
+
 
 @app.get("/")
 def home():
-    
-    return {"message": "AI Scam Detector API is running"}
+    return {"message": "AI Scam Detector is running 🚀"}
 
-# Prediction route
+
 @app.get("/predict")
 def predict(url: str):
-    features = extract_features(url)
-    prediction = model.predict(features)[0]
+    url = url.lower().strip()
+
+    # Convert URL to features
+    url_vector = vectorizer.transform([url])
+
+    # Predict
+    prediction = model.predict(url_vector)[0]
+    probability = model.predict_proba(url_vector)[0][1]
+
     return {
         "url": url,
-        "risk": "Malicious" if prediction == 1 else "Safe"
+        "risk": "Scam" if prediction == 1 else "Safe",
+        "confidence": float(probability)
     }
